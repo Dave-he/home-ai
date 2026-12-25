@@ -1,0 +1,15 @@
+# home-ai 事件流示例：每行一个 Event，字段见 docs/data-model.md
+# 时间用 RFC3339（带时区偏移），回放时按事件时间排序
+{"id":"h01","ts":"2026-12-26T00:40:00+08:00","source":"sensor","subject_kind":"room","subject_id":"bathroom","kind":"motion","privacy":"redacted","attrs":{"member":"grandma"}}
+{"id":"h02","ts":"2026-12-26T02:12:00+08:00","source":"sensor","subject_kind":"room","subject_id":"bathroom","kind":"motion","privacy":"redacted","attrs":{"member":"grandma"}}
+{"id":"h03","ts":"2026-12-26T03:47:00+08:00","source":"sensor","subject_kind":"room","subject_id":"bathroom","kind":"motion","privacy":"redacted","attrs":{"member":"grandma"}}
+{"id":"h04","ts":"2026-12-26T05:58:00+08:00","source":"sensor","subject_kind":"room","subject_id":"bathroom","kind":"water_leak","privacy":"redacted","attrs":{"active":true}}
+{"id":"h05","ts":"2026-12-26T06:24:00+08:00","source":"sensor","subject_kind":"room","subject_id":"bathroom","kind":"water_leak","privacy":"redacted","attrs":{"active":false}}
+{"id":"h06","ts":"2026-12-26T07:38:00+08:00","source":"app","subject_kind":"member","subject_id":"grandma","kind":"medication","privacy":"redacted","attrs":{"taken":false,"drug":"降压药"}}
+{"id":"h07","ts":"2026-12-26T08:26:00+08:00","source":"device","subject_kind":"device","subject_id":"fridge","kind":"fridge","privacy":"redacted","attrs":{"open":true}}
+{"id":"h08","ts":"2026-12-26T08:33:00+08:00","source":"device","subject_kind":"device","subject_id":"fridge","kind":"fridge","privacy":"redacted","attrs":{"open":false}}
+{"id":"h09","ts":"2026-12-26T09:02:00+08:00","source":"device","subject_kind":"device","subject_id":"pet_feeder","kind":"pet_feeder","privacy":"redacted","attrs":{"level_pct":9.0,"pet":"momo"}}
+{"id":"h10","ts":"2026-12-26T10:41:00+08:00","source":"wearable","subject_kind":"member","subject_id":"baobao","kind":"temperature","privacy":"local_only","attrs":{"celsius":38.4}}
+{"id":"h11","ts":"2026-12-26T13:14:00+08:00","source":"bank","subject_kind":"account","subject_id":"cmb-8821","kind":"spend","privacy":"local_only","attrs":{"amount":2400,"merchant":"家电"}}
+{"id":"h12","ts":"2026-12-26T18:05:00+08:00","source":"bank","subject_kind":"account","subject_id":"cmb-8821","kind":"spend","privacy":"local_only","attrs":{"amount":5200,"merchant":"体检套餐"}}
+{"id":"h13","ts":"2026-12-26T22:42:00+08:00","source":"app","subject_kind":"member","subject_id":"baobao","kind":"sleep_start","privacy":"redacted","attrs":{"via":"bed_sensor"}}

@@ -1,0 +1,62 @@
+{
+  "tz_offset_hours": 8,
+  "quiet_hours": { "start_hour": 22, "end_hour": 7 },
+  "concerns": [
+    {
+      "id": "safety",
+      "title": "居家安全",
+      "goal": "盯住漏水、燃气、烟雾、跌倒这类会直接伤到人的事，宁可误报也不能漏报。",
+      "watch_kinds": ["water_leak", "smoke", "gas", "fall"],
+      "owner": "me",
+      "policy": { "min_confidence": 0.3, "quiet_hours_bypass": true, "escalate_after_min": 5, "cooldown_min": 10 }
+    },
+    {
+      "id": "security",
+      "title": "门窗与安防",
+      "goal": "布防状态下的门窗变化、陌生人在门口停留、夜间异常开门。",
+      "watch_kinds": ["door", "window", "camera_*"],
+      "owner": "me",
+      "policy": { "min_confidence": 0.6, "quiet_hours_bypass": true, "escalate_after_min": 15, "cooldown_min": 30 }
+    },
+    {
+      "id": "health",
+      "title": "老人健康",
+      "goal": "盯住夜间起夜频次、用药是否按时、白天活动量骤降、体重与血压的连续变化。变化比单次数值重要。",
+      "watch_kinds": ["motion", "medication", "weight", "blood_pressure"],
+      "owner": "me",
+      "policy": { "min_confidence": 0.65, "quiet_hours_bypass": true, "escalate_after_min": 45, "cooldown_min": 240 }
+    },
+    {
+      "id": "child",
+      "title": "孩子作息与体温",
+      "goal": "盯住入睡时间、夜醒次数、体温异常、连续几天户外活动不足。语气要像家里人，不要像体检报告。",
+      "watch_kinds": ["sleep_*", "temperature", "motion"],
+      "owner": "wife",
+      "policy": { "min_confidence": 0.6, "quiet_hours_bypass": false, "escalate_after_min": 0, "cooldown_min": 180 }
+    },
+    {
+      "id": "money",
+      "title": "家庭账务",
+      "goal": "盯住计划外支出、单笔大额、连续订阅扣费、医疗与教育支出的月度偏差。只提示异常，不做理财建议。",
+      "watch_kinds": ["spend", "subscription"],
+      "owner": "me",
+      "policy": { "min_confidence": 0.7, "quiet_hours_bypass": false, "escalate_after_min": 0, "cooldown_min": 720 }
+    },
+    {
+      "id": "ops",
+      "title": "设备与家务运维",
+      "goal": "盯住设备离线、冰箱门未关、耗材将尽、滤芯到期这类不影响安全但会变麻烦的事，攒到一起说。",
+      "watch_kinds": ["device_status", "fridge", "consumable"],
+      "owner": "me",
+      "policy": { "min_confidence": 0.55, "quiet_hours_bypass": false, "escalate_after_min": 0, "cooldown_min": 180 }
+    },
+    {
+      "id": "pet",
+      "title": "宠物照料",
+      "goal": "盯住粮仓余量、饮水机水位、连续无人陪伴时长。",
+      "watch_kinds": ["pet_feeder", "pet_water"],
+      "owner": "me",
+      "policy": { "min_confidence": 0.5, "quiet_hours_bypass": false, "escalate_after_min": 0, "cooldown_min": 360 }
+    }
+  ]
+}
