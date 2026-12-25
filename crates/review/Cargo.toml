@@ -1,0 +1,13 @@
+[package]
+name = "home-ai-review"
+description = "Low-frequency batch review: daily and weekly digests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+home-ai-core = { workspace = true }
+home-ai-notify = { workspace = true }
+chrono = { workspace = true }

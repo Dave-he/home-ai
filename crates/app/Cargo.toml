@@ -1,0 +1,23 @@
+[package]
+name = "home-ai"
+description = "Event-driven realtime AI for the household"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "home-ai"
+path = "src/main.rs"
+
+[dependencies]
+home-ai-core = { workspace = true }
+home-ai-ingest = { workspace = true }
+home-ai-pipeline = { workspace = true }
+home-ai-analyser = { workspace = true }
+home-ai-notify = { workspace = true }
+home-ai-review = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

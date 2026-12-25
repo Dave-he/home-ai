@@ -1,0 +1,15 @@
+# Copyright 2026 home-ai contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# 决策核心的 Bazel 目标。构建即校验：任何契约不成立都会让 build 失败。
+#
+#   bazel build //rattle:policy
+#
+# 前提见 docs/rattle-track.md：需要先自举 Rattle 工具链（4–6 小时）。
+
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "policy",
+    deps = ["@rattle//library/std"],
+)

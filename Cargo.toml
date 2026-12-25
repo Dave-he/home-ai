@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/ingest",
+    "crates/pipeline",
+    "crates/analyser",
+    "crates/notify",
+    "crates/review",
+    "crates/app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/Dave-he/home-ai"
+rust-version = "1.75"
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+home-ai-core = { path = "crates/core" }
+home-ai-ingest = { path = "crates/ingest" }
+home-ai-pipeline = { path = "crates/pipeline" }
+home-ai-analyser = { path = "crates/analyser" }
+home-ai-notify = { path = "crates/notify" }
+home-ai-review = { path = "crates/review" }

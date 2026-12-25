@@ -1,0 +1,18 @@
+# Copyright 2026 home-ai contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rattle 是研究预览语言，没有包注册表，因此这里用 git_override 锁到固定 commit。
+# 升级 Rattle 版本时：改 commit → 重跑 bazel build //rattle:policy → 契约全部通过才算升级成功。
+
+module(
+    name = "home_ai",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rattle", version = "0.0.0")
+
+git_override(
+    module_name = "rattle",
+    remote = "https://github.com/anthropics/rattle",
+    commit = "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+)
