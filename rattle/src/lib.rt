@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+//! home-ai 决策核心（Rattle 轨道）
+//!
+//! 这里只放"判断"，不放"动作"：没有时钟、没有网络、没有 IO。
+//! 所有函数都是纯函数，带 `requires` / `ensures` 契约，目标是让下面四条不变量可被机器检验：
+//!
+//! 1. `tier_from_severity` 的结果永远落在 P0..P3。
+//! 2. `downgrade` 只会让打扰变弱（tier 单调不减）。
+//! 3. 静默时段内，P2 及以下不会被判定为"可穿透"。
+//! 4. 冷却期内的重复结论不允许再次投递。
+//!
+//! 注意：本文件尚未在 CI 中构建（Rattle 需 4–6 小时自举工具链），
+//! 契约是设计意图的可执行表述，真值表见 rattle/README.md。
+
+/// 通知分级，数值越大越不打扰。
+pub const TIER_P0: u8 = 0;
+pub const TIER_P1: u8 = 1;
+pub const TIER_P2: u8 = 2;
+pub const TIER_P3: u8 = 3;
+
+/// 严重度，数值越大越紧急。
+pub const SEV_INFO: u8 = 0;
+pub const SEV_LOW: u8 = 1;
+pub const SEV_MEDIUM: u8 = 2;
+pub const SEV_HIGH: u8 = 3;
+pub const SEV_CRITICAL: u8 = 4;
+
+/// 严重度 → 通知分级。整个系统里唯一一处映射，禁止在别处重复实现。
+pub fn tier_from_severity(severity: u8) -> u8
+    requires { severity ≤ SEV_CRITICAL }
+    ensures { result ≤ TIER_P3 }
+{
+    match severity {
+        SEV_CRITICAL => TIER_P0,
+        SEV_HIGH => TIER_P1,
+        SEV_MEDIUM => TIER_P2,
+        _ => TIER_P3,
+    }
+}
+
+/// 降一级打扰强度（P0 → P1 → P2 → P3，P3 到底）。
+pub fn downgrade(tier: u8) -> u8
+    requires { tier ≤ TIER_P3 }
+    ensures { result ≥ tier × result ≤ TIER_P3 }
+{
+    if tier < TIER_P3 { tier + 1 } else { tier }
+}
+
+/// 置信度接管：低于主题阈值就降级，否则保持原级。
+///
+/// 这是"低置信度不打扰人"的唯一实现点，家庭 AI 能不能长期活着全靠它。
+pub fn apply_confidence(tier: u8, confidence_permille: u16, min_permille: u16) -> u8
+    requires { tier ≤ TIER_P3 }
+    requires { confidence_permille ≤ 1000 }
+    requires { min_permille ≤ 1000 }
+    ensures { result ≥ tier × result ≤ TIER_P3 }
+{
+    if confidence_permille < min_permille { downgrade tier } else { tier }
+}
+
+/// 静默时段判定：本地小时是否落在 [start, end) 内。
+/// `start > end` 表示跨零点（例如 22 → 7）。
+pub fn in_quiet_hours(local_hour: u8, start: u8, end: u8) -> bool
+    requires { local_hour < 24 }
+    requires { start < 24 }
+    requires { end < 24 }
+    requires { start ≠ end }
+{
+    if start < end {
+        local_hour ≥ start × local_hour < end
+    } else {
+        local_hour ≥ start ⊎ local_hour < end
+    }
+}
+
+/// 该级别的结论能否穿透静默时段。
+///
+/// 只有 P0/P1 可以；P2/P3 一律进摘要。这条是"夜里别吵醒人"的硬边界。
+pub fn may_pierce_quiet(tier: u8) -> bool
+    requires { tier ≤ TIER_P3 }
+    ensures { result → tier ≤ TIER_P1 }
+{
+    tier ≤ TIER_P1
+}
+
+/// 是否允许投递：先过静默闸门，再过冷却闸门。
+pub fn should_deliver(tier: u8, local_hour: u8, quiet_start: u8, quiet_end: u8,
+                      last_ts: u64, now_ts: u64, cooldown_secs: u64) -> bool
+    requires { tier ≤ TIER_P3 }
+    requires { local_hour < 24 × quiet_start < 24 × quiet_end < 24 }
+    requires { quiet_start ≠ quiet_end }
+    requires { last_ts ≤ now_ts }
+{
+    let quiet = in_quiet_hours local_hour quiet_start quiet_end;
+    let cooled = now_ts - last_ts ≥ cooldown_secs;
+    let pierce = may_pierce_quiet tier;
+    cooled × (pierce ⊎ ¬quiet)
+}
+
+/// 冷却窗口是否已过（同一 dedupe_key 的重复判定）。
+pub fn cooldown_elapsed(last_ts: u64, now_ts: u64, cooldown_secs: u64) -> bool
+    requires { last_ts ≤ now_ts }
+{
+    now_ts - last_ts ≥ cooldown_secs
+}
